@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)">
+<meta name="description" content="손 안 대도 돈 들어오는 자동 판매 시스템 구축법 — 팔 물건을 만들고, 결제되는 가게를 세우고, 손님이 스스로 오게 만드는 세 단계.">
+<title>손 안 대도 돈 들어오는 자동 판매 시스템 구축법</title>
+
+<!--
+  ============================================================
+  그로블 결제창 연결
+  ------------------------------------------------------------
+  아래 GROBLE_PAYMENT_URL 한 줄에 그로블 결제창 링크
+  (예: https://groble.im/payment/xxxxxxxx)를 넣으면
+  페이지의 모든 구매 버튼이 그 주소로 연결됩니다.
+  비어 있으면 주문 확인 시트가 뜹니다(현재 상태).
+  ============================================================
+-->
+<script>
+  var GROBLE_PAYMENT_URL = "";
+</script>
+
+<style>
+  /* ── 토큰 ────────────────────────────────────────────── */
+  :root{
+    --paper:#FAF9F6;
+    --paper-2:#F2EFE8;
+    --ink:#141413;
+    --ink-2:#57534A;
+    --ink-3:#8C8579;
+    --rule:#E5E0D5;
+    --rule-2:#CFC8B8;
+    --accent:#A34A2C;
+    --accent-2:#8A3C22;
+    --invert-bg:#141413;
+    --invert-fg:#F7F5EF;
+    --btn-bg:#141413;
+    --btn-fg:#F7F5EF;
+    --serif:'Hahmlet','Noto Serif KR','Noto Serif CJK KR','Nanum Myeongjo',serif;
+    --sans:'Pretendard','Noto Sans KR','Noto Sans CJK KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    --mono:'JetBrains Mono','Noto Sans Mono CJK KR',ui-monospace,SFMono-Regular,monospace;
+    --pad:24px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#131210;
+      --paper-2:#1A1915;
+      --ink:#F3EFE6;
+      --ink-2:#B0AA9E;
+      --ink-3:#837D72;
+      --rule:#2B2922;
+      --rule-2:#3B3830;
+      --accent:#D98A62;
+      --accent-2:#E39C77;
+      --invert-bg:#1D1B16;
+      --invert-fg:#F3EFE6;
+      --btn-bg:#F0EBE0;
+      --btn-fg:#14130F;
+    }
+  }
+
+  /* ── 기본 ────────────────────────────────────────────── */
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.78;
+    letter-spacing:-0.012em;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  /* 아주 옅은 종이 결 */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    opacity:.55;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.042'/></svg>");
+  }
+  @media (prefers-color-scheme: dark){
+    body::before{opacity:.3}
+  }
+  ::selection{background:var(--accent);color:var(--paper)}
+  a{color:inherit}
+  button{font-family:inherit}
+
+  .page{
+    position:relative;
+    z-index:1;
+    max-width:560px;
+    margin:0 auto;
+    padding-bottom:calc(88px + env(safe-area-inset-bottom));
+    background:var(--paper);
+  }
+  @media (min-width:720px){
+    body{background:var(--paper-2)}
+    .page{
+      border-left:1px solid var(--rule);
+      border-right:1px solid var(--rule);
+      background:var(--paper);
+    }
+  }
+
+  /* ── 상단 띠 ─────────────────────────────────────────── */
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px var(--pad);
+    border-bottom:1px solid var(--rule);
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--ink-3);
+  }
+  .topbar .sep{width:1px;height:9px;background:var(--rule-2)}
+  .topbar .r{margin-left:auto;color:var(--ink-3);letter-spacing:.02em}
+  @media (max-width:359px){ .topbar .r{display:none} }
+
+  /* ── 히어로 ──────────────────────────────────────────── */
+  .hero{padding:34px var(--pad) 40px;border-bottom:1px solid var(--rule)}
+  .kicker{
+    margin:0 0 18px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:11px;
+    letter-spacing:.12em;
+    color:var(--ink-3);
+  }
+  .kicker::before{
+    content:"";
+    width:18px;height:1px;
+    background:var(--accent);
+    flex:0 0 auto;
+  }
+  h1{
+    margin:0;
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:37px;
+    line-height:1.34;
+    letter-spacing:-0.032em;
+    text-wrap:balance;
+  }
+  .book-name{
+    margin:18px 0 0;
+    font-size:13px;
+    line-height:1.7;
+    color:var(--accent);
+    letter-spacing:-0.005em;
+  }
+  .lede{
+    margin:14px 0 0;
+    font-size:14.5px;
+    line-height:1.82;
+    color:var(--ink-2);
+  }
+
+  .price-row{
+    margin-top:26px;
+    padding-top:20px;
+    border-top:1px solid var(--rule-2);
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .price-main{
+    display:flex;
+    align-items:baseline;
+    gap:3px;
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:34px;
+    line-height:1;
+    letter-spacing:-0.03em;
+    font-variant-numeric:tabular-nums;
+  }
+  .price-main .won{
+    font-family:var(--sans);
+    font-size:15px;
+    font-weight:500;
+    letter-spacing:0;
+    color:var(--ink-2);
+  }
+  .price-side{
+    text-align:right;
+    font-size:11px;
+    line-height:1.6;
+    color:var(--ink-3);
+    letter-spacing:.01em;
+    padding-bottom:3px;
+  }
+  .price-side b{display:block;color:var(--accent);font-weight:600;letter-spacing:.04em}
+
+  .btn{
+    -webkit-appearance:none;
+    appearance:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    width:100%;
+    margin-top:18px;
+    padding:17px 16px;
+    border:1px solid var(--btn-bg);
+    border-radius:1px;
+    background:var(--btn-bg);
+    color:var(--btn-fg);
+    font-family:var(--sans);
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    text-decoration:none;
+    cursor:pointer;
+    transition:opacity .15s ease;
+  }
+  .btn .arw{font-size:13px;opacity:.7;transform:translateY(-.5px)}
+  .btn:active{opacity:.84}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .btn--ghost{
+    background:transparent;
+    color:var(--btn-bg);
+    border-color:var(--rule-2);
+  }
+  .micro{
+    margin:12px 0 0;
+    font-size:11.5px;
+    line-height:1.7;
+    color:var(--ink-3);
+    text-align:center;
+    letter-spacing:0;
+  }
+
+  .spec{
+    margin:30px 0 0;
+    border-top:1px solid var(--rule);
+    font-size:12.5px;
+  }
+  .spec .row{
+    display:flex;
+    gap:14px;
+    padding:9px 0;
+    border-bottom:1px solid var(--rule);
+  }
+  .spec dt{
+    flex:0 0 42px;
+    color:var(--ink-3);
+    letter-spacing:.04em;
+  }
+  .spec dd{
+    margin:0;
+    color:var(--ink-2);
+    letter-spacing:-0.005em;
+  }
+
+  /* ── 섹션 ────────────────────────────────────────────── */
+  .sec{padding:42px var(--pad) 38px;border-top:1px solid var(--rule)}
+  .sec--first{border-top:none}
+  .sec-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .sec-head .n{
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:500;
+    color:var(--accent);
+    letter-spacing:.02em;
+  }
+  .sec-head .t{
+    font-size:11px;
+    letter-spacing:.11em;
+    color:var(--ink-3);
+    white-space:nowrap;
+  }
+  .sec-head .rule{
+    flex:1 1 auto;
+    height:1px;
+    background:var(--rule);
+    min-width:12px;
+  }
+  h2{
+    margin:0 0 16px;
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:23px;
+    line-height:1.46;
+    letter-spacing:-0.028em;
+    text-wrap:balance;
+  }
+  h3{
+    margin:0 0 12px;
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:18px;
+    line-height:1.5;
+    letter-spacing:-0.02em;
+  }
+  .sec p{
+    margin:0 0 14px;
+    font-size:14.5px;
+    line-height:1.85;
+    color:var(--ink-2);
+  }
+  .sec p:last-child{margin-bottom:0}
+
+  /* 번호 매긴 결핍 목록 */
+  .gaps{
+    margin:24px 0 0;
+    padding:0;
+    list-style:none;
+    border-top:1px solid var(--rule);
+  }
+  .gaps li{
+    display:flex;
+    gap:14px;
+    padding:13px 0;
+    border-bottom:1px solid var(--rule);
+    font-size:14px;
+    line-height:1.7;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  .gaps .i{
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--ink-3);
+    padding-top:4px;
+    letter-spacing:.02em;
+  }
+
+  .pull{
+    margin:26px 0 0;
+    padding:2px 0 2px 16px;
+    border-left:2px solid var(--accent);
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:1.72;
+    letter-spacing:-0.025em;
+    color:var(--ink);
+  }
+  .pull span{display:block;margin-top:6px;font-family:var(--sans);font-size:12.5px;color:var(--ink-3);letter-spacing:0}
+
+  /* ── 흐름 도해 ───────────────────────────────────────── */
+  .flow{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    margin:26px 0 0;
+    border-top:1px solid var(--rule-2);
+  }
+  .flow .item{
+    position:relative;
+    padding:15px 8px 0 0;
+  }
+  .flow .item::before{
+    content:"";
+    position:absolute;
+    top:-3.5px;left:0;
+    width:7px;height:7px;
+    border:1px solid var(--rule-2);
+    border-radius:50%;
+    background:var(--paper);
+  }
+  .flow .item:last-child::before{
+    background:var(--accent);
+    border-color:var(--accent);
+  }
+  .flow .l{
+    display:block;
+    font-size:12px;
+    line-height:1.4;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  .flow .s{
+    display:block;
+    margin-top:2px;
+    font-size:10.5px;
+    line-height:1.5;
+    color:var(--ink-3);
+    letter-spacing:0;
+  }
+  .sec .caption{
+    margin:20px 0 0;
+    font-size:12px;
+    line-height:1.75;
+    color:var(--ink-3);
+    letter-spacing:0;
+  }
+
+  /* ── 중간 선언 띠 ─────────────────────────────────────── */
+  .band{
+    padding:40px var(--pad);
+    background:var(--paper-2);
+    border-top:1px solid var(--rule);
+    border-bottom:1px solid var(--rule);
+  }
+  .band .quote{
+    margin:0;
+    font-family:var(--serif);
+    font-size:20px;
+    line-height:1.62;
+    letter-spacing:-0.03em;
+    color:var(--ink);
+    text-wrap:balance;
+  }
+  .band p{
+    margin:14px 0 0;
+    font-size:13px;
+    line-height:1.8;
+    color:var(--ink-2);
+  }
+
+  /* ── 차례 ────────────────────────────────────────────── */
+  .parts{
+    margin:26px 0 0;
+    border-top:1px solid var(--rule);
+  }
+  .part{border-bottom:1px solid var(--rule)}
+  .part > summary{
+    position:relative;
+    padding:18px 30px 18px 0;
+    cursor:pointer;
+    list-style:none;
+  }
+  .part > summary::-webkit-details-marker{display:none}
+  .part > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .part > summary::after{
+    content:"+";
+    position:absolute;
+    top:50%;right:0;
+    transform:translateY(-50%);
+    font-family:var(--sans);
+    font-weight:300;
+    font-size:19px;
+    color:var(--ink-3);
+    line-height:1;
+  }
+  .part[open] > summary::after{content:"–"}
+  .part .pn{
+    display:block;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.12em;
+    color:var(--accent);
+    margin-bottom:5px;
+  }
+  .part .pt{
+    display:flex;
+    align-items:baseline;
+    gap:9px;
+    flex-wrap:wrap;
+  }
+  .part .pt b{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:18px;
+    letter-spacing:-0.025em;
+    line-height:1.4;
+  }
+  .part .pt i{
+    font-style:normal;
+    font-size:11.5px;
+    color:var(--ink-3);
+    letter-spacing:0;
+  }
+  .part .body{padding:0 0 20px}
+  .chapters{
+    margin:0;
+    padding:0;
+    list-style:none;
+    border-top:1px solid var(--rule);
+  }
+  .chapters li{
+    display:flex;
+    gap:12px;
+    padding:11px 0;
+    border-bottom:1px solid var(--rule);
+  }
+  .chapters .c{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--ink-3);
+    padding-top:5px;
+    letter-spacing:.04em;
+  }
+  .chapters .ct{
+    margin:0;
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  .chapters .cd{
+    margin:2px 0 0;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--ink-3);
+    letter-spacing:0;
+  }
+  .mission{
+    margin:14px 0 0;
+    font-size:12px;
+    line-height:1.7;
+    color:var(--ink-2);
+    letter-spacing:0;
+  }
+  .mission b{font-weight:600;letter-spacing:.06em;font-size:10.5px;margin-right:8px;color:var(--accent)}
+
+  .appendix{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:16px 0 0;
+    margin-top:22px;
+  }
+  .appendix .an{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--ink-3);
+    padding-top:5px;
+    letter-spacing:.04em;
+    flex:0 0 46px;
+  }
+  .appendix .at{
+    margin:0;
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .appendix .at em{
+    font-style:normal;
+    font-size:10px;
+    letter-spacing:.08em;
+    color:var(--accent);
+    border:1px solid currentColor;
+    padding:1px 5px;
+    margin-left:6px;
+    vertical-align:2px;
+  }
+  .appendix .ad{
+    margin:3px 0 0;
+    font-size:12px;
+    line-height:1.65;
+    color:var(--ink-3);
+  }
+
+  /* ── 대상 ────────────────────────────────────────────── */
+  .who{
+    margin:22px 0 0;
+    padding:0;
+    list-style:none;
+  }
+  .who li{
+    position:relative;
+    padding:10px 0 10px 16px;
+    border-bottom:1px solid var(--rule);
+    font-size:14px;
+    line-height:1.75;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  .who li::before{
+    content:"";
+    position:absolute;
+    left:0;top:19px;
+    width:5px;height:1px;
+    background:var(--accent);
+  }
+  .notfor{
+    margin:30px 0 0;
+    padding:0;
+  }
+  .notfor .h{
+    margin:0 0 6px;
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--ink-3);
+  }
+  .notfor ul{
+    margin:0;
+    padding:0;
+    list-style:none;
+  }
+  .notfor li{
+    font-size:13px;
+    line-height:1.75;
+    color:var(--ink-3);
+    padding:3px 0;
+    letter-spacing:-0.005em;
+  }
+
+  /* ── 가격 ────────────────────────────────────────────── */
+  .basket{
+    margin:24px 0 0;
+    border-top:1px solid var(--rule-2);
+  }
+  .basket .row{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    padding:12px 0;
+    border-bottom:1px solid var(--rule);
+    font-size:13.5px;
+  }
+  .basket .row .k{
+    flex:0 0 84px;
+    color:var(--ink-3);
+    font-size:12px;
+    letter-spacing:.02em;
+  }
+  .basket .row .v{color:var(--ink);letter-spacing:-0.01em}
+  .basket .row .v small{color:var(--ink-3);font-size:11.5px;margin-left:6px;letter-spacing:0}
+  .total{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:18px 0 0;
+  }
+  .total .k{font-size:12px;color:var(--ink-3);letter-spacing:.02em}
+  .total .v{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:27px;
+    letter-spacing:-0.03em;
+    font-variant-numeric:tabular-nums;
+  }
+  .total .v small{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--ink-2);margin-left:2px;letter-spacing:0}
+
+  /* ── 컨설팅 ──────────────────────────────────────────── */
+  .consult{
+    margin:24px 0 0;
+    padding:20px;
+    border:1px solid var(--rule-2);
+  }
+  .consult .cline{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding-bottom:12px;
+    margin-bottom:12px;
+    border-bottom:1px solid var(--rule);
+  }
+  .consult .cline .k{font-size:12.5px;color:var(--ink-2);letter-spacing:-0.005em}
+  .consult .cline .v{
+    font-family:var(--serif);
+    font-size:17px;
+    font-weight:500;
+    letter-spacing:-0.025em;
+    white-space:nowrap;
+  }
+  .consult p{margin:0;font-size:13px;line-height:1.8;color:var(--ink-2)}
+  .textlink{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    margin-top:14px;
+    font-size:13px;
+    color:var(--accent);
+    text-decoration:none;
+    border-bottom:1px solid currentColor;
+    padding-bottom:1px;
+    letter-spacing:-0.005em;
+    cursor:pointer;
+  }
+
+  /* ── 문답 ────────────────────────────────────────────── */
+  .faq{
+    margin:22px 0 0;
+    border-top:1px solid var(--rule-2);
+  }
+  .faq details{border-bottom:1px solid var(--rule)}
+  .faq summary{
+    position:relative;
+    padding:15px 28px 15px 0;
+    cursor:pointer;
+    list-style:none;
+    font-size:13.5px;
+    line-height:1.6;
+    color:var(--ink);
+    letter-spacing:-0.012em;
+  }
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .faq summary::after{
+    content:"+";
+    position:absolute;
+    top:14px;right:0;
+    font-weight:300;
+    font-size:17px;
+    color:var(--ink-3);
+    line-height:1.4;
+  }
+  .faq details[open] summary::after{content:"–"}
+  .faq .a{
+    padding:0 0 16px;
+    font-size:13px;
+    line-height:1.85;
+    color:var(--ink-2);
+    letter-spacing:-0.005em;
+  }
+
+  /* ── 마지막 ──────────────────────────────────────────── */
+  .end{
+    padding:52px var(--pad) 48px;
+    background:var(--invert-bg);
+    color:var(--invert-fg);
+  }
+  @media (prefers-color-scheme: dark){
+    .end{border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2)}
+  }
+  .end .kicker{color:var(--invert-fg);opacity:.5}
+  .end .kicker::before{background:var(--accent)}
+  .end h2{
+    margin:0 0 14px;
+    font-weight:500;
+    font-size:27px;
+    line-height:1.42;
+    color:var(--invert-fg);
+  }
+  .end p{
+    margin:0 0 26px;
+    font-size:13.5px;
+    line-height:1.85;
+    color:var(--invert-fg);
+    opacity:.66;
+  }
+  .end .line{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding-top:18px;
+    border-top:1px solid currentColor;
+    border-top-color:color-mix(in srgb,var(--invert-fg) 22%,transparent);
+    margin-bottom:16px;
+  }
+  .end .line .k{font-size:11.5px;letter-spacing:.06em;opacity:.55}
+  .end .line .v{
+    font-family:var(--serif);
+    font-size:24px;
+    font-weight:500;
+    letter-spacing:-0.03em;
+    font-variant-numeric:tabular-nums;
+  }
+  .end .btn{
+    background:var(--invert-fg);
+    border-color:var(--invert-fg);
+    color:var(--invert-bg);
+    margin-top:0;
+  }
+  .end .btn:focus-visible{outline-color:var(--invert-fg)}
+  .end .micro{color:var(--invert-fg);opacity:.45}
+
+  .foot{
+    padding:26px var(--pad) 8px;
+    font-size:11px;
+    line-height:1.85;
+    color:var(--ink-3);
+    letter-spacing:0;
+  }
+  .foot p{margin:0 0 4px}
+  .foot .nm{color:var(--ink-2)}
+
+  /* ── 하단 고정 ───────────────────────────────────────── */
+  .dock{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:40;
+    background:rgba(250,249,246,.94);
+    -webkit-backdrop-filter:saturate(1.6) blur(12px);
+    backdrop-filter:saturate(1.6) blur(12px);
+    border-top:1px solid var(--rule-2);
+    padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  }
+  @media (prefers-color-scheme: dark){
+    .dock{background:rgba(19,18,16,.94)}
+  }
+  .dock-in{
+    max-width:560px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .dock .info{min-width:0}
+  .dock .info .k{
+    display:block;
+    font-size:10px;
+    letter-spacing:.1em;
+    color:var(--ink-3);
+  }
+  .dock .info .v{
+    display:block;
+    font-family:var(--serif);
+    font-size:18px;
+    font-weight:500;
+    letter-spacing:-0.03em;
+    font-variant-numeric:tabular-nums;
+    line-height:1.3;
+  }
+  .dock .btn{
+    width:auto;
+    flex:0 0 auto;
+    margin-top:0;
+    padding:13px 20px;
+    font-size:13.5px;
+  }
+
+  /* ── 주문 시트 ───────────────────────────────────────── */
+  .sheet-wrap{
+    position:fixed;
+    inset:0;
+    z-index:60;
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    background:rgba(20,20,19,.5);
+  }
+  .sheet-wrap.open{display:flex}
+  .sheet{
+    width:100%;
+    max-width:560px;
+    background:var(--paper);
+    border-top:1px solid var(--rule-2);
+    border-radius:14px 14px 0 0;
+    padding:22px var(--pad) calc(22px + env(safe-area-inset-bottom));
+    max-height:88vh;
+    overflow-y:auto;
+    animation:up .22s ease-out;
+  }
+  @keyframes up{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .sheet-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .sheet-head strong{
+    font-family:var(--serif);
+    font-size:18px;
+    font-weight:500;
+    letter-spacing:-0.025em;
+  }
+  .sheet-close{
+    border:none;
+    background:none;
+    color:var(--ink-3);
+    font-size:20px;
+    font-weight:300;
+    line-height:1;
+    padding:4px 2px;
+    cursor:pointer;
+  }
+  .sheet .row{
+    display:flex;
+    gap:14px;
+    padding:10px 0;
+    border-bottom:1px solid var(--rule);
+    font-size:13px;
+  }
+  .sheet .row .k{flex:0 0 58px;color:var(--ink-3);font-size:11.5px;letter-spacing:.04em}
+  .sheet .row .v{color:var(--ink);line-height:1.6}
+  .sheet .sum{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:16px 0 2px;
+  }
+  .sheet .sum .k{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em}
+  .sheet .sum .v{
+    font-family:var(--serif);
+    font-size:22px;
+    font-weight:500;
+    letter-spacing:-0.03em;
+  }
+  .note{
+    margin:16px 0 0;
+    padding:13px 14px;
+    background:var(--paper-2);
+    border-left:2px solid var(--accent);
+    font-size:12px;
+    line-height:1.8;
+    color:var(--ink-2);
+    letter-spacing:-0.005em;
+  }
+  .sheet .edit{
+    display:block;
+    text-align:center;
+    margin-top:14px;
+    font-size:11.5px;
+    color:var(--ink-3);
+    text-decoration:none;
+    border-bottom:0;
+    letter-spacing:0;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 상단 띠 -->
+  <div class="topbar">
+    <span>전자책 · 한 권 완결판</span>
+    <span class="sep"></span>
+    <span>PDF · 즉시 발송</span>
+    <span class="r">슈퍼얼리버드</span>
+  </div>
+
+  <!-- 히어로 -->
+  <header class="hero">
+    <p class="kicker">한 번 세팅하면, 다시 만들지 않아도 됩니다</p>
+    <h1>손 안 대도<br>돈은 들어옵니다</h1>
+    <p class="book-name">《손 안 대도 돈 들어오는 자동 판매 시스템 구축법》</p>
+    <p class="lede">팔 물건을 만들고, 결제되는 가게를 세우고, 손님이 스스로 오게 만드는 세 단계. 하루 30분씩, 한 권으로 끝냅니다.</p>
+
+    <div class="price-row">
+      <div class="price-main"><span>59,000</span><span class="won">원</span></div>
+      <div class="price-side">
+        <b>슈퍼얼리버드</b>
+        1차 오픈 가격
+      </div>
+    </div>
+
+    <a class="btn" href="#order" data-pay>59,000원에 시작하기 <span class="arw">→</span></a>
+    <p class="micro">결제는 그로블 결제창으로 연결됩니다 · 카드 · 카카오페이 · 네이버페이</p>
+
+    <dl class="spec">
+      <div class="row"><dt>구성</dt><dd>본편 3 Part · 12개 장</dd></div>
+      <div class="row"><dt>분량</dt><dd>총 69쪽</dd></div>
+      <div class="row"><dt>형식</dt><dd>16:9 슬라이드형 PDF</dd></div>
+      <div class="row"><dt>전달</dt><dd>결제 후 자동 발송</dd></div>
+    </dl>
+  </header>
+
+  <!-- 01 문제 -->
+  <section class="sec sec--first">
+    <div class="sec-head"><span class="n">01</span><span class="t">멈추는 이유</span><span class="rule"></span></div>
+    <h2>열심히 한 사람이 아니라,<br>구조를 만든 사람이 남습니다</h2>
+    <p>콘텐츠를 만드는 일은 이제 어렵지 않습니다. 어려운 것은 만든 것이 팔리는 자리를 세우는 일이고, 그 자리를 매일 손보지 않아도 돌아가게 만드는 일입니다.</p>
+
+    <ul class="gaps">
+      <li><span class="i">01</span><span>콘텐츠는 있는데, 팔 자리가 없습니다.</span></li>
+      <li><span class="i">02</span><span>가게는 열었는데, 들어오는 사람이 없습니다.</span></li>
+      <li><span class="i">03</span><span>사람은 왔는데, 결제 버튼까지 가지 않습니다.</span></li>
+    </ul>
+
+    <blockquote class="pull">부업이 멈추는 이유는 재능이 아니라 순서입니다.<span>재능은 이미 충분합니다. 순서를 한 번 정리하면 됩니다.</span></blockquote>
+  </section>
+
+  <!-- 02 증거 -->
+  <section class="sec">
+    <div class="sec-head"><span class="n">02</span><span class="t">이 페이지가 증거</span><span class="rule"></span></div>
+    <h2>지금 보고 계신 이 페이지도<br>같은 순서로 만들어졌습니다</h2>
+    <p>글을 쓰고, 페이지를 세우고, 결제와 발송을 붙였습니다. 이 자리에서 결제가 일어나면 파일은 사람 손을 거치지 않고 나갑니다. 어느 단계에도 특별한 재능은 쓰이지 않았습니다.</p>
+
+    <div class="flow">
+      <div class="item"><span class="l">기획</span><span class="s">무엇을 팔지</span></div>
+      <div class="item"><span class="l">페이지</span><span class="s">파는 한 장</span></div>
+      <div class="item"><span class="l">결제</span><span class="s">링크 하나</span></div>
+      <div class="item"><span class="l">자동 발송</span><span class="s">손 대지 않음</span></div>
+    </div>
+    <p class="caption">기획에서 발송까지, 네 단계. 하루에 하나씩이면 일주일입니다.</p>
+  </section>
+
+  <!-- 중간 선언 -->
+  <div class="band">
+    <p class="quote">매출 인증 사진은 없습니다.<br>대신 결제까지 이어지는 구조 전체를 보여드립니다.</p>
+    <p>숫자는 따라 하면 생깁니다. 순서는 아무도 대신 짜 주지 않습니다.</p>
+  </div>
+
+  <!-- 03 차례 -->
+  <section class="sec">
+    <div class="sec-head"><span class="n">03</span><span class="t">차례</span><span class="rule"></span></div>
+    <h2>세 부분, 열두 개의 장</h2>
+    <p>Part 1에서 팔리는 상품을 기획하고, Part 2에서 결제·자동 발송을 세우고, Part 3에서 스레드·릴스로 손님을 불러옵니다. 장마다 끝에 오늘 바로 할 수 있는 30분 미션이 하나씩 있습니다.</p>
+
+    <div class="appendix" style="margin-top:22px">
+      <span class="an">프롤로그</span>
+      <div>
+        <p class="at">결제하고 몇 초 뒤, 파일이 도착했습니다</p>
+        <p class="ad">이 책이 끝나면 손에 남는 세 가지 · 어렵지 않아요. 피클과 함께라면</p>
+      </div>
+    </div>
+
+    <div class="parts">
+
+      <details class="part" open>
+        <summary>
+          <span class="pn">PART 1</span>
+          <span class="pt"><b>팔리는 상품 기획편</b><i>1~4장 · 상품 기획과 원고</i></span>
+        </summary>
+        <div class="body">
+          <ol class="chapters">
+            <li><span class="c">01</span><div><p class="ct">돈은 욕구에서 나옵니다</p><p class="cd">팔리는 주제 꺼내는 법</p></div></li>
+            <li><span class="c">02</span><div><p class="ct">1등을 피해 반 발짝 아래에 팝니다</p><p class="cd">사람 수로 세는 법</p></div></li>
+            <li><span class="c">03</span><div><p class="ct">제목과 목차가 먼저 팔립니다</p><p class="cd">30분 목차 공식</p></div></li>
+            <li><span class="c">04</span><div><p class="ct">빈칸을 채우면 원고가 끝납니다</p><p class="cd">1시간 초안, 3일 완성</p></div></li>
+          </ol>
+          <p class="mission"><b>오늘 30분</b>욕구 사다리 세 칸 · 사람 수 세기 · 제목과 목차 · 빈칸 뼈대로 장 하나 완성</p>
+        </div>
+      </details>
+
+      <details class="part">
+        <summary>
+          <span class="pn">PART 2</span>
+          <span class="pt"><b>결제·자동 발송 세팅편</b><i>5~8장 · 상세페이지와 자동 발송</i></span>
+        </summary>
+        <div class="body">
+          <ol class="chapters">
+            <li><span class="c">05</span><div><p class="ct">꾸미지 말고 17칸을 채웁니다</p><p class="cd">설득하는 상세페이지</p></div></li>
+            <li><span class="c">06</span><div><p class="ct">그로블에서 가게를 엽니다</p><p class="cd">가입과 판매자 인증</p></div></li>
+            <li><span class="c">07</span><div><p class="ct">결제하고 자동으로 받는 구조</p><p class="cd">상품 등록과 자동 발송</p></div></li>
+            <li><span class="c">08</span><div><p class="ct">가격표는 계단으로, 마감은 점검표로</p><p class="cd">가격과 오픈 점검</p></div></li>
+          </ol>
+          <p class="mission"><b>오늘 30분</b>17칸 상세페이지 · 그로블 판매자 인증 · 상품 등록과 자동 발송 · 가격 계단과 오픈 점검</p>
+        </div>
+      </details>
+
+      <details class="part">
+        <summary>
+          <span class="pn">PART 3</span>
+          <span class="pt"><b>스레드·릴스 유입편</b><i>9~12장 · 정보형 콘텐츠와 자동 동선</i></span>
+        </summary>
+        <div class="body">
+          <ol class="chapters">
+            <li><span class="c">09</span><div><p class="ct">팔지 말고 알려 줍니다</p><p class="cd">정보형 콘텐츠 문법</p></div></li>
+            <li><span class="c">10</span><div><p class="ct">첫 3초와 첫 줄이 손님을 데려옵니다</p><p class="cd">후킹 공식</p></div></li>
+            <li><span class="c">11</span><div><p class="ct">댓글에서 DM으로, DM에서 결제로</p><p class="cd">손님 자동 동선</p></div></li>
+            <li><span class="c">12</span><div><p class="ct">계정이 쉬어도 손님은 남습니다</p><p class="cd">안전한 운영</p></div></li>
+          </ol>
+          <p class="mission"><b>오늘 30분</b>정보형 주제 다섯 개 · 릴스 대본과 스레드 첫 줄 · 댓글 키워드와 DM 세 줄 · 안전 점검표와 하루 15분 루틴</p>
+        </div>
+      </details>
+
+    </div>
+
+    <div class="appendix">
+      <span class="an">에필로그</span>
+      <div>
+        <p class="at">이제 그 길의 주인을 바꾸면 됩니다</p>
+        <p class="ad">첫 7일, 그리고 당신의 가게</p>
+      </div>
+    </div>
+
+    <div class="appendix">
+      <span class="an">부록</span>
+      <div>
+        <p class="at">A. 후킹 첫 줄 20<em>본편 수록</em></p>
+        <p class="ad">질문형 · 숫자형 · 반전형 · 상황형</p>
+        <p class="at" style="margin-top:10px">B. 7일 자동 판매 플랜</p>
+        <p class="ad">1일 차 욕구 한 줄부터 7일 차 DM 세 줄까지</p>
+        <p class="at" style="margin-top:10px">C. 오늘 30분 미션 체크리스트</p>
+        <p class="ad">1장부터 12장까지, 열두 칸</p>
+      </div>
+    </div>
+
+    <div class="appendix">
+      <span class="an">특전</span>
+      <div>
+        <p class="at">후기를 남기면 받는 PDF<em>무료</em></p>
+        <p class="ad">본편에 담지 못한 실전 보너스. 구매 후 후기를 남겨 주시면 따로 보내드립니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 대상 -->
+  <section class="sec">
+    <div class="sec-head"><span class="n">04</span><span class="t">대상</span><span class="rule"></span></div>
+    <h2>이런 분께 맞습니다</h2>
+
+    <ul class="who">
+      <li>본업이나 하루가 이미 바빠서, 새 일을 더 벌이기 어려운 분</li>
+      <li>만들어 둔 콘텐츠나 기획은 있는데, 파는 구조가 없는 분</li>
+      <li>AI 도구는 써 봤지만, 매출까지 이어 붙이지 못한 분</li>
+      <li>한 번 세팅하고 나면, 손을 덜 대고 싶은 분</li>
+    </ul>
+
+    <div class="notfor">
+      <p class="h">이런 분께는 권하지 않습니다</p>
+      <ul>
+        <li>오늘 결제가 바로 일어나기를 기대하는 분</li>
+        <li>순서를 따라 하기보다 결과만 받고 싶은 분</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 05 가격 -->
+  <section class="sec">
+    <div class="sec-head"><span class="n">05</span><span class="t">가격과 구성</span><span class="rule"></span></div>
+    <h2>한 권에, 세 단계 전부</h2>
+
+    <div class="basket">
+      <div class="row"><span class="k">본편</span><span class="v">3 Part · 12개 장<small>16:9 슬라이드형 PDF</small></span></div>
+      <div class="row"><span class="k">부록</span><span class="v">후기 작성 시 무료 PDF<small>별도 증정</small></span></div>
+      <div class="row"><span class="k">소장</span><span class="v">평생 보관 · 업데이트 반영</span></div>
+      <div class="row"><span class="k">전달</span><span class="v">결제 후 자동 발송<small>사람 손을 거치지 않음</small></span></div>
+    </div>
+
+    <div class="total">
+      <span class="k">슈퍼얼리버드</span>
+      <span class="v">59,000<small>원</small></span>
+    </div>
+
+    <a class="btn" href="#order" data-pay>59,000원에 시작하기 <span class="arw">→</span></a>
+    <p class="micro">가격은 판매 수량에 따라 단계적으로 인상됩니다.</p>
+  </section>
+
+  <!-- 06 컨설팅 -->
+  <section class="sec">
+    <div class="sec-head"><span class="n">06</span><span class="t">함께 만드는 경우</span><span class="rule"></span></div>
+    <h2>혼자 세팅하는 시간이 아깝다면</h2>
+    <p>전자책만으로도 끝까지 따라 할 수 있게 담았습니다. 다만 처음부터 끝까지 함께 세우고 싶은 분을 위해 1:1 구축 컨설팅을 따로 열어 두었습니다.</p>
+
+    <div class="consult">
+      <div class="cline">
+        <span class="k">1:1 시스템 구축 컨설팅</span>
+        <span class="v">299만 원</span>
+      </div>
+      <p>기획부터 결제 페이지, 유입 루틴까지 함께 세우고 한 번 점검합니다. 인원을 정해 두고 진행합니다.</p>
+      <a class="textlink" href="prompt:랜딩 페이지에 있는 1:1 구축 컨설팅(299만 원) 자세히 알고 싶어요">컨설팅 가능한지 문의하기 <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- 07 문답 -->
+  <section class="sec">
+    <div class="sec-head"><span class="n">07</span><span class="t">문답</span><span class="rule"></span></div>
+    <h2>자주 묻는 질문</h2>
+
+    <div class="faq">
+      <details>
+        <summary>컴퓨터를 잘 몰라도 따라 할 수 있나요?</summary>
+        <div class="a">코딩이나 복잡한 도구 대신, 무엇을 어떤 순서로 하면 되는지로 쪼개 담았습니다. 화면을 따라 열고, 칸을 채우는 방식입니다.</div>
+      </details>
+      <details>
+        <summary>하루에 시간이 얼마나 필요한가요?</summary>
+        <div class="a">장마다 30분 미션이 하나씩 있습니다. 하루에 한 장씩, 열두 번이면 스스로 파는 구조 하나가 남습니다.</div>
+      </details>
+      <details>
+        <summary>결제하면 어떻게 받나요?</summary>
+        <div class="a">결제가 끝나면 PDF가 자동으로 발송됩니다. 이 페이지의 결제·발송 구조 자체가 책에서 다루는 방식과 같습니다.</div>
+      </details>
+      <details>
+        <summary>후기 부록은 어떻게 받나요?</summary>
+        <div class="a">본편을 받으신 뒤 후기를 남겨 주시면, 별도 부록 PDF를 보내드립니다. 본편을 다 읽고 바로 쓸 수 있는 자료로 구성했습니다.</div>
+      </details>
+      <details>
+        <summary>환불이 되나요?</summary>
+        <div class="a">결제 즉시 전달되는 디지털 상품이라 그로블의 환불 정책을 따릅니다. 구매 전에 궁금한 점을 남겨 주시면 먼저 확인해 드립니다.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 마지막 -->
+  <section class="end">
+    <p class="kicker">마지막으로</p>
+    <h2>오늘 세팅하고,<br>이번 달에 첫 결제</h2>
+    <p>한 번 만들어 둔 구조는 다음 달에도 그대로 남습니다. 다시 만들지 않아도 되는 상태, 그게 이 책의 끝입니다.</p>
+    <div class="line">
+      <span class="k">슈퍼얼리버드</span>
+      <span class="v">59,000원</span>
+    </div>
+    <a class="btn" href="#order" data-pay>지금 시작하기</a>
+    <p class="micro">본편 3 Part · 후기 부록 PDF · 자동 발송</p>
+  </section>
+
+  <div class="foot">
+    <p class="nm">《손 안 대도 돈 들어오는 자동 판매 시스템 구축법》</p>
+    <p>전자책 한 권 완결판 · 16:9 슬라이드형 PDF</p>
+    <p>판매 페이지 시안입니다. 결제 링크 연결 전이며, 실제 판매는 그로블 결제창을 통해 이루어집니다.</p>
+  </div>
+
+</div>
+
+<!-- 하단 고정 -->
+<div class="dock">
+  <div class="dock-in">
+    <div class="info">
+      <span class="k">슈퍼얼리버드</span>
+      <span class="v">59,000원</span>
+    </div>
+    <a class="btn" href="#order" data-pay>구매하기</a>
+  </div>
+</div>
+
+<!-- 주문 시트 -->
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <strong id="sheetTitle">주문 확인</strong>
+      <button class="sheet-close" type="button" onclick="closeSheet()" aria-label="닫기">×</button>
+    </div>
+    <div class="row"><span class="k">상품</span><span class="v">손 안 대도 돈 들어오는 자동 판매 시스템 구축법</span></div>
+    <div class="row"><span class="k">구성</span><span class="v">본편 3 Part · 12개 장 (PDF)</span></div>
+    <div class="row"><span class="k">부록</span><span class="v">후기 작성 시 무료 PDF</span></div>
+    <div class="sum"><span class="k">결제 금액</span><span class="v">59,000원</span></div>
+    <div class="note">결제 링크를 연결하기 전이라 결제창으로 넘어가지 않습니다. 그로블 결제창 주소를 넣으면 이 버튼 하나로 결제·자동 발송까지 이어집니다.</div>
+    <a class="btn" href="prompt:랜딩 페이지에 그로블 결제창 링크 연결해줘" style="margin-top:16px">결제 링크 연결 요청하기</a>
+    <a class="edit" href="prompt:랜딩 페이지에서 수정하고 싶은 부분이 있어요">페이지 수정 요청하기</a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var wrap = document.getElementById('sheetWrap');
+    var pays = document.querySelectorAll('[data-pay]');
+    var linked = /^https?:\/\//.test(GROBLE_PAYMENT_URL);
+
+    Array.prototype.forEach.call(pays, function (a) {
+      if (linked) {
+        a.setAttribute('href', GROBLE_PAYMENT_URL);
+        a.setAttribute('rel', 'noopener');
+        a.removeAttribute('data-pay');
+      } else {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          openSheet();
+        });
+      }
+    });
+
+    window.openSheet = function () {
+      wrap.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+    window.closeSheet = function () {
+      wrap.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap) closeSheet();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSheet();
+    });
+  })();
+</script>
+</body>
+</html>
