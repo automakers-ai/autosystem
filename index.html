@@ -1011,6 +1011,80 @@
   }
   .rules p:last-child{margin-bottom:0}
 
+  /* ── 구매자 후기 ──────────────────────────────────────── */
+  .review-empty{
+    margin-top:20px;
+    padding:22px 18px 22px;
+    border:1px solid var(--line-2);
+    border-radius:14px;
+    background:var(--white);
+    text-align:center;
+  }
+  .review-mark{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:38px;
+    height:38px;
+    margin:0 auto;
+    border-radius:50%;
+    background:var(--red-soft);
+    color:var(--red);
+    font-size:28px;
+    font-weight:900;
+    line-height:1;
+    padding-top:11px;
+    font-family:Georgia,serif;
+  }
+  .review-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:12px;
+    padding:4px 10px;
+    border-radius:100px;
+    background:var(--red-soft);
+    color:var(--red-dark);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:-0.005em;
+  }
+  .review-pill::before{
+    content:"";
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--red);
+  }
+  .sec .review-empty-text{
+    margin:12px auto 0;
+    max-width:440px;
+    font-size:13.5px;
+    line-height:1.8;
+    color:var(--ink-2);
+    letter-spacing:-0.015em;
+  }
+  .review-empty-text b{font-weight:800;color:var(--ink)}
+
+  /* 실제 후기가 등록되면 빈 상태 카드 대신 사용하는 카드 */
+  .review-list{margin-top:20px;display:grid;gap:10px}
+  .review-card{
+    padding:16px 16px 17px;
+    border:1px solid var(--line-2);
+    border-radius:14px;
+    background:var(--white);
+  }
+  .review-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .review-name{font-size:13.5px;font-weight:800;letter-spacing:-0.025em;color:var(--ink)}
+  .review-date{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+  .review-stars{margin-top:4px;font-size:13px;line-height:1;letter-spacing:0.08em;color:var(--red)}
+  .sec .review-body{margin:9px 0 0;font-size:13px;line-height:1.75;color:var(--ink-2);letter-spacing:-0.012em}
+
   /* ── 마지막 CTA ───────────────────────────────────────── */
   .end{
     padding:44px var(--pad) 46px;
@@ -1334,6 +1408,41 @@
         <li>순서를 따라 하기보다 결과만 받고 싶은 분</li>
       </ul>
     </div>
+  </section>
+
+  <!-- 구매자 후기 (실제 후기 0건 상태 · 05 가격 섹션 바로 위) -->
+  <section class="sec" id="reviews">
+    <div class="eyebrow">REVIEWS</div>
+    <h2>실제 구매자 후기</h2>
+    <p class="lead">지어낸 후기나 별점은 <b>한 건도 올리지 않습니다.</b> 실제로 구매하고 읽으신 분의 후기만 확인한 뒤, 이곳에 순서대로 등록합니다.</p>
+
+    <!-- 첫 실제 후기가 등록되면 이 빈 상태 카드를 지우고, 아래 주석의 템플릿을 복사해 이 자리에 넣습니다. -->
+    <div class="review-empty">
+      <span class="review-mark" aria-hidden="true">“</span>
+      <span class="review-pill">첫 후기 등록 대기 중</span>
+      <p class="review-empty-text">첫 번째 실제 후기를 기다리고 있습니다. 그로블에서 전자책을 구매하고 후기를 남겨 주시면, 《바로 꺼내 쓰는 자동 판매 실전 치트시트》 PDF를 이메일로 보내드리고, 검증된 실제 후기가 이곳에 순서대로 등록됩니다.</p>
+    </div>
+
+    <!--
+      ══════════════════════════════════════════════════════════════
+      [실제 후기 카드 템플릿] 실제 후기가 생기면 복사해서 위 빈 상태(.review-empty) 자리에 넣습니다.
+      · 가짜 후기 · 가짜 별점 · 가짜 구매자 수는 절대 넣지 않습니다.
+      · 닉네임은 작성자가 공개에 동의한 표기만, 날짜는 YYYY.MM.DD.
+      · 별점은 실제로 받은 점수만: ★ 개수 = 점수, 나머지는 ☆ (예: 4점이면 ★★★★☆).
+      · 여러 개일 때는 .review-list 안에 .review-card를 순서대로 추가합니다.
+      ══════════════════════════════════════════════════════════════
+
+      <div class="review-list">
+        <article class="review-card">
+          <div class="review-head">
+            <span class="review-name">작성자 닉네임</span>
+            <span class="review-date">2026.00.00</span>
+          </div>
+          <div class="review-stars" role="img" aria-label="별점 5점 만점에 5점">★★★★★</div>
+          <p class="review-body">후기 내용을 여기에 적습니다.</p>
+        </article>
+      </div>
+    -->
   </section>
 
   <!-- 05 가격 -->
