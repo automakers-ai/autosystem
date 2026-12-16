@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="description" content="손 안 대도 돈 들어오는 자동 판매 시스템 3단계 순서표 & 하루 컷 체크리스트 — 루키쌤 무료 미니 가이드">
+<title>자동 판매 시스템 3단계 순서표 &amp; 하루 컷 체크리스트</title>
+<style>
+:root{--ink:#111;--ink3:#5A5A5F;--muted:#8A8A90;--line:#EBEBEE;--line2:#DDDDE2;--gray:#F7F7F8;--red:#FF2E4D;--redD:#E8173A;--redS:#FFF1F3;--yellow:#FFE24A;--dark:#0E0E11;--pad:20px}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:15px;line-height:1.7;letter-spacing:-.014em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font-family:inherit}
+.page{max-width:640px;margin:0 auto;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+@media(min-width:760px){body{background:#ECECEF}.page{box-shadow:0 0 0 1px var(--line)}}
+.top{display:flex;align-items:center;gap:8px;padding:11px var(--pad);border-bottom:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--ink3)}.top .tag{padding:3px 8px;border-radius:100px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:0}
+.top .r{margin-left:auto;color:var(--muted);font-weight:600;font-size:11px}
+.hero{padding:24px var(--pad) 28px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:100px;background:var(--redS);color:var(--redD);font-size:11.5px;font-weight:800}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
+h1{margin:14px 0 0;font-size:31px;line-height:1.28;font-weight:900;letter-spacing:-.055em}
+h1 mark{background:linear-gradient(transparent 62%,var(--yellow) 62%);color:inherit;padding:0 2px}
+h1 .s{display:block;font-size:24px}
+.sub{margin:15px 0 0;font-size:14px;line-height:1.78;color:var(--ink3)}
+.sub b{color:var(--ink);font-weight:800}
+.by{margin-top:15px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted)}
+.by b{font-size:13px;font-weight:900;color:var(--ink)}
+.by span{margin-left:auto;padding:3px 8px;border-radius:5px;background:var(--ink);color:#fff;font-size:10px;font-weight:900}
+.sec{padding:30px var(--pad) 28px;border-top:1px solid var(--line)}
+.sec.g{background:var(--gray)}
+.eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:11px;font-weight:800;color:var(--red)}
+.eyebrow:after{content:"";flex:1;height:1px;background:var(--line2)}
+.eyebrow i{font-style:normal;color:var(--muted);font-weight:700;letter-spacing:.06em}
+h2{margin:0;font-size:23px;line-height:1.36;font-weight:900;letter-spacing:-.05em}
+h2 mark{background:linear-gradient(transparent 60%,var(--yellow) 60%)}
+.lead{margin:11px 0 0;font-size:13.5px;line-height:1.78;color:var(--ink3)}
+.lead b{color:var(--ink);font-weight:800}
+.steps{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+.step{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:15px 14px 16px;border:1px solid var(--line2);border-radius:14px}
+.step .n{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;font-weight:900}
+.step h3{margin:0;font-size:15px;line-height:1.45;font-weight:900;letter-spacing:-.04em}
+.step h3 em{font-style:normal;color:var(--red)}
+.step p{margin:6px 0 0;font-size:12.5px;line-height:1.72;color:var(--ink3)}
+.step p b{color:var(--ink);font-weight:800}
+.today{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--redS);font-size:11.5px;line-height:1.6;color:var(--redD);font-weight:700}
+.today s{display:inline-block;margin-right:5px;padding:1px 5px;border-radius:4px;background:var(--red);color:#fff;font-size:9.5px;font-weight:900;text-decoration:none}
+.bar{display:flex;align-items:baseline;gap:8px;margin-top:14px;padding:11px 13px;border-radius:11px;background:var(--ink);color:#fff}
+.bar .c{font-size:19px;font-weight:900;letter-spacing:-.04em}
+.bar .c em{font-style:normal;color:var(--yellow)}
+.bar .t{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.62)}
+.bar button{margin-left:auto;padding:5px 9px;border:1px solid rgba(255,255,255,.28);border-radius:7px;background:none;color:rgba(255,255,255,.8);font-size:10.5px;font-weight:800}
+.ck{margin:9px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.ck li label{position:relative;display:grid;grid-template-columns:22px 1fr;gap:11px;padding:12px 13px;border:1px solid var(--line2);border-radius:12px;background:#fff;cursor:pointer;transition:background .12s,border-color .12s}
+.ck input{position:absolute;opacity:0;width:1px;height:1px}
+.ck .box{width:19px;height:19px;margin-top:2px;border:2px solid var(--line2);border-radius:6px;background:#fff;transition:background .12s,border-color .12s}
+.ck .box:after{content:"";display:block;width:5px;height:10px;margin:1px 0 0 5px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(.4);opacity:0;transition:opacity .12s,transform .12s}
+.ck b{display:block;font-size:13px;line-height:1.55;font-weight:800;letter-spacing:-.025em}
+.ck small{display:block;margin-top:3px;font-size:11px;line-height:1.6;color:var(--muted)}
+.ck input:checked+.box{background:var(--red);border-color:var(--red)}
+.ck input:checked+.box:after{opacity:1;transform:rotate(45deg) scale(1)}
+.ck label:has(input:checked){background:var(--redS);border-color:#FFD3DA}
+.ck label:has(input:checked) b{color:var(--ink3);text-decoration:line-through;text-decoration-color:#F6A9B6}
+.note{margin:12px 0 0;font-size:11px;line-height:1.7;color:var(--muted)}
+.note b{color:var(--ink3);font-weight:800}
+.cta{padding:32px var(--pad) 34px;background:radial-gradient(90% 130% at 88% 0%,rgba(255,46,77,.32),rgba(255,46,77,0) 62%),var(--dark);color:#fff}
+.cta .k{display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.3);border-radius:100px;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:rgba(255,255,255,.72)}
+.cta h2{margin:12px 0 0;color:#fff;font-size:22px;line-height:1.36}
+.cta h2 em{font-style:normal;color:var(--yellow)}
+.cta p{margin:11px 0 0;font-size:12.5px;line-height:1.8;color:rgba(255,255,255,.66)}
+.cta p b{color:#fff;font-weight:800}
+.cta ul{margin:13px 0 0;padding:0;list-style:none}
+.cta li{position:relative;padding:4px 0 4px 15px;font-size:12px;line-height:1.65;color:rgba(255,255,255,.72)}
+.cta li:before{content:"\25B6";position:absolute;left:0;top:6px;font-size:7px;color:var(--red)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;padding:16px;border:0;border-radius:11px;background:linear-gradient(180deg,#FF3A57,var(--red) 55%,#F5203F);color:#fff;font-size:16px;font-weight:900;box-shadow:0 8px 20px rgba(255,46,77,.28)}
+.micro{margin:10px 0 0;font-size:11px;line-height:1.7;color:rgba(255,255,255,.5);text-align:center}
+.micro a{color:rgba(255,255,255,.78);text-decoration:underline;text-underline-offset:2px}
+.foot{padding:20px var(--pad) 24px;font-size:11px;line-height:1.75;color:var(--muted);border-top:1px solid var(--line)}
+.foot p{margin:0 0 4px}
+.foot .nm{font-weight:800;color:var(--ink3)}
+.foot button{margin-top:11px;padding:9px 13px;border:1px solid var(--line2);border-radius:9px;background:#fff;font-size:11.5px;font-weight:800;color:var(--ink3)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(255,255,255,.97);border-top:1px solid var(--line2);box-shadow:0 -6px 20px rgba(17,17,17,.06);padding:9px var(--pad) calc(9px + env(safe-area-inset-bottom))}
+.dock .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.dock .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--red)}
+.dock .v{display:block;font-size:15px;font-weight:900;letter-spacing:-.04em}
+.dock .btn{flex:0 0 auto;width:auto;margin:0;padding:13px 18px;font-size:14px;border-radius:10px}
+@media print{.dock,.foot button{display:none}.page{padding-bottom:0}.ck label:has(input:checked){background:#fff}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top"><span class="tag">무료 배포</span><span>자동 판매 시스템 3단계</span><span class="r">루키쌤</span></div>
+
+<header class="hero">
+<span class="pill">댓글 남겨 주신 분께 보내드리는 무료 가이드</span>
+<h1>손 안 대도 돈 들어오는<br><mark>자동 판매 시스템</mark><span class="s">3단계 순서표</span></h1>
+<p class="sub">무엇을 만들지보다 <b>어떤 순서로 세우는지</b>가 먼저입니다. 팔 물건을 정하고, 결제되는 페이지를 열고, 손님이 스스로 오게 만드는 세 단계만 담았습니다. 하루 30분이면 오늘 한 바퀴 돌 수 있습니다.</p>
+<div class="by">지은이 <b>루키쌤</b><span>FREE · 2쪽 요약본</span></div>
+</header>
+
+<section class="sec">
+<div class="eyebrow">01 <i>THREE STEPS</i></div>
+<h2>3단계 순서표</h2>
+<p class="lead">이 순서를 바꾸면 대부분 멈춥니다. <b>상품 → 페이지 → 유입</b> 순서대로만 가면 됩니다.</p>
+<ol class="steps">
+<li class="step"><span class="n">1</span><div>
+<h3>팔리는 <em>욕구·상품</em> 정하기</h3>
+<p>“무엇을 만들까”보다 <b>“누가 언제 지갑을 여는가”</b>를 먼저 적습니다. 이미 돈을 쓰고 있는 욕구를 고르면 설명이 짧아도 팔립니다. 내가 겪어서 아는 욕구가 가장 빠릅니다.</p>
+<span class="today"><s>오늘</s>내가 이미 아는 욕구 한 개를 한 문장으로 적기</span>
+</div></li>
+<li class="step"><span class="n">2</span><div>
+<h3>결제 링크 붙은 <em>상세페이지</em> 열기</h3>
+<p>꾸미는 일이 아니라 <b>칸을 채우는 일</b>입니다. 누구에게, 무엇을, 얼마에 파는지가 한 화면에 순서대로 보이면 됩니다. 결제창 링크가 붙지 않은 페이지는 안내문일 뿐, 가게가 아닙니다.</p>
+<span class="today"><s>오늘</s>상세페이지 3문장(누구에게 / 무엇을 / 얼마에) 채우기</span>
+</div></li>
+<li class="step"><span class="n">3</span><div>
+<h3>스레드·릴스로 <em>유입</em> 돌리기</h3>
+<p>팔지 말고 <b>오늘 한 일을 알려 주세요.</b> 만든 과정을 한 줄로 남기면 그게 콘텐츠가 됩니다. 관심은 댓글·DM으로 받고, 링크는 프로필에 한 번만 걸어 두면 됩니다.</p>
+<span class="today"><s>오늘</s>같은 이야기를 스레드 1개 · 릴스 1개로 바꿔 올리기</span>
+</div></li>
+</ol>
+</section>
+
+<section class="sec g" id="checklist">
+<div class="eyebrow">02 <i>TODAY 6</i></div>
+<h2>하루 컷 체크리스트</h2>
+<p class="lead">오늘 안에 여섯 개만 체크되면 <b>팔 수 있는 상태</b>가 됩니다. 하나씩 눌러 지워 보세요.</p>
+<div class="bar"><span class="c"><em id="now">0</em> / 6</span><span class="t" id="msg">오늘 6개, 하나씩 눌러 보세요</span><button type="button" id="reset">초기화</button></div>
+<ul class="ck" id="list">
+<li><label><input type="checkbox" data-k="c1"><span class="box"></span><span><b>1. 내가 겪어서 아는 욕구 한 개를 적었다</b><small>잘 아는 사람의 문제일수록 문장이 짧아도 통합니다.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c2"><span class="box"></span><span><b>2. 그 욕구를 가진 사람이 실제로 쓰는 말 3개를 모았다</b><small>댓글·후기·문의에서 그대로 가져옵니다. 내 말로 바꾸지 않습니다.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c3"><span class="box"></span><span><b>3. 오늘 팔 물건의 이름을 정했다</b><small>전자책이든 템플릿이든 노하우든, 한 줄로 소개되는 이름 하나.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c4"><span class="box"></span><span><b>4. 가격 하나를 정하고 이유를 한 줄 적었다</b><small>예: 9,900원 — 커피 세 잔 값. 이유가 있으면 가격을 설명할 수 있습니다.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c5"><span class="box"></span><span><b>5. 상세페이지 3문장을 채웠다</b><small>누구에게 / 무엇을 / 얼마에. 세 문장이면 페이지 한 장이 됩니다.</small></span></label></li>
+<li><label><input type="checkbox" data-k="c6"><span class="box"></span><span><b>6. 결제창 링크를 만들어 프로필에 걸었다</b><small>결제 수단 연결이 아직이라면, 오늘은 여기까지 해도 충분합니다.</small></span></label></li>
+</ul>
+<p class="note"><b>체크한 상태는 이 기기에만 저장됩니다.</b> 내일 다시 열면 그대로 남아 있어요. 다 채웠다면 위 3단계를 한 바퀴 더 돌면서 숫자만 늘려 가면 됩니다.</p>
+</section>
+
+<section class="cta">
+<span class="k">NEXT STEP</span>
+<h2>여기까지가 <em>무료 맛보기</em>입니다</h2>
+<p>실제 화면 캡처와 <b>17칸 상세페이지 공식</b>, 판매 페이지 세팅 전체 가이드는 본편(<b>1·2·3권 풀세트</b>)에서 확인하세요.</p>
+<ul><li>1권 — 팔리는 욕구·상품을 정하는 법</li><li>2권 — 결제되는 상세페이지와 자동 발송 세팅</li><li>3권 — 스레드·릴스로 손님을 데려오는 법</li></ul>
+<a class="btn" href="https://automakers-ai.github.io/autosystem/" target="_blank" rel="noopener">본편 1·2·3권 풀세트 보기 →</a>
+<p class="micro">결제는 그로블 결제창에서 이루어집니다 · <a href="https://www.groble.im/payment/daYfsY" target="_blank" rel="noopener">바로 구매하기</a></p>
+</section>
+
+<div class="foot">
+<p class="nm">《손 안 대도 돈 들어오는 자동 판매 시스템 3단계 순서표 &amp; 하루 컷 체크리스트》</p>
+<p>지은이 루키쌤 · 무료 배포판 · 2쪽 요약본</p>
+<p>이 자료는 무료로 받으신 분께 보내드리는 요약본입니다. 본편에는 실제 화면 캡처와 세팅 전체 과정이 들어 있습니다.</p>
+<button type="button" onclick="window.print()">인쇄 · PDF로 저장</button>
+</div>
+</div>
+
+<div class="dock"><div class="in">
+<div><span class="k">실제 화면 캡처 · 17칸 공식</span><span class="v">본편 1·2·3권</span></div>
+<a class="btn" href="https://automakers-ai.github.io/autosystem/" target="_blank" rel="noopener">보러가기 →</a>
+</div></div>
+
+<script>
+(function(){
+var K='autoGuideChecks.v1',bx=[].slice.call(document.querySelectorAll('#list input')),
+n=document.getElementById('now'),m=document.getElementById('msg'),r=document.getElementById('reset');
+function save(){var o={};bx.forEach(function(b){o[b.dataset.k]=b.checked});try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+function show(){var c=bx.filter(function(b){return b.checked}).length;n.textContent=c;
+m.textContent=c===0?'오늘 6개, 하나씩 눌러 보세요':c===6?'오늘 할 일 끝. 내일 3단계 한 바퀴 더':c+'개 완료, '+(6-c)+'개 남았습니다';}
+try{var s=JSON.parse(localStorage.getItem(K)||'{}');bx.forEach(function(b){b.checked=!!s[b.dataset.k]})}catch(e){}
+show();
+bx.forEach(function(b){b.addEventListener('change',function(){save();show()})});
+r.addEventListener('click',function(){bx.forEach(function(b){b.checked=false});save();show()});
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
